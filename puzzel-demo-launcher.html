@@ -1,965 +1,589 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Puzzel — Demo Launcher</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@1,800&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De Kindertelefoon — Agent Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  <style>
-    /* ─── Brand tokens ─────────────────────────────────────────────── */
-    :root {
-      --nordic:   #0c1436;
-      --pine:     #005c4d;
-      --berry:    #ff375b;
-      --sun:      #ff9903;
-      --lavender: #dbacf5;
-      --arctic:   #fff3eb;
-      --white:    #ffffff;
+  :root {
+    --green:   #3EDE8C;
+    --cyan:    #00C8D4;
+    --blue:    #1A8FE3;
+    --purple:  #A07BD4;
+    --orange:  #F5A623;
+    --pink:    #E91E8C;
+    --black:   #111111;
+    --white:   #FFFFFF;
+    --offwhite:#F7F7F7;
+    --border:  rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text:    #111111;
+    --subtext: #444444;
+    --muted:   #888888;
+    --font-head: 'Oswald', sans-serif;
+    --font-body: 'Open Sans', sans-serif;
+    --radius: 6px;
+  }
 
-      --radius-pill: 24px;
-      --radius-card: 16px;
-      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+  body {
+    font-family: var(--font-body);
+    background: var(--offwhite);
+    color: var(--text);
+    font-size: 13px;
+  }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  /* ── HEADER ── */
+  .kt-header {
+    background: var(--green);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .kt-logo {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    color: var(--black);
+  }
+  .kt-logo span {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(0,0,0,0.55);
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  .kt-logo-icon {
+    width: 36px; height: 36px;
+    background: var(--black);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .kt-logo-icon svg { display: block; }
 
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: var(--nordic);
-      color: var(--white);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow-x: hidden;
-    }
+  /* ── BODY ── */
+  .kt-body { padding: 12px; }
 
-    /* ─── Background texture ─────────────────────────────────────── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(0,92,77,0.25) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(255,55,91,0.10) 0%, transparent 55%),
-        radial-gradient(ellipse 50% 70% at 50% 50%, rgba(219,172,245,0.05) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
+  /* ── SECTION ── */
+  .section {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .section-header {
+    padding: 7px 14px;
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .section-header.green  { background: var(--green);  color: var(--black); }
+  .section-header.purple { background: var(--purple); }
+  .section-header.cyan   { background: var(--cyan);   color: var(--black); }
+  .section-header.orange { background: var(--orange); color: var(--black); }
 
-    /* ─── Bubble pattern (decorative) ───────────────────────────── */
-    .bubbles-bg {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .bubble {
-      position: absolute;
-      border-radius: 50% 50% 50% 0;
-      opacity: 0.04;
-      background: var(--lavender);
-    }
-    .bubble:nth-child(1) { width: 180px; height: 180px; top: 8%;  left: 5%;  transform: rotate(-20deg); }
-    .bubble:nth-child(2) { width: 100px; height: 100px; top: 15%; left: 12%; transform: rotate(-20deg); border-radius: 50%; opacity: 0.03; }
-    .bubble:nth-child(3) { width: 240px; height: 240px; bottom: 10%; right: 6%; transform: rotate(140deg); }
-    .bubble:nth-child(4) { width: 140px; height: 140px; bottom: 18%; right: 14%; transform: rotate(140deg); border-radius: 50%; opacity: 0.03; }
-    .bubble:nth-child(5) { width: 80px;  height: 80px;  top: 50%; left: 3%;  transform: rotate(-20deg); }
+  .section-body { padding: 12px 14px; }
 
-    /* ─── Layout ─────────────────────────────────────────────────── */
-    .wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 860px;
-      padding: 48px 24px 80px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 40px;
-    }
+  /* ── TWO COLUMN GRID ── */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; }
+  .field.full { grid-column: span 2; }
 
-    /* ─── Header ─────────────────────────────────────────────────── */
-    header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      animation: fadeUp 0.6s ease both;
-    }
+  .field label {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--subtext);
+    margin-bottom: 4px;
+  }
 
-    .logo-mark {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+  .field select {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--white);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(160,123,212,0.15);
+  }
 
-    /* SVG logo approximation — P shape + dot */
-    .logo-icon {
-      width: 36px;
-      height: 36px;
-    }
+  /* ── CHECKBOXES ── */
+  .check-group { display: flex; flex-direction: column; gap: 4px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--subtext);
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: var(--radius);
+    transition: background 0.1s;
+  }
+  .check-item:hover { background: var(--offwhite); }
+  .check-item input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--purple);
+    flex-shrink: 0; cursor: pointer;
+  }
 
-    .logo-wordmark {
-      font-family: 'Poppins', sans-serif;
-      font-weight: 700;
-      font-size: 24px;
-      letter-spacing: -0.5px;
-      color: var(--white);
-    }
-    .logo-wordmark span { color: var(--sun); }
+  /* ── REFER? PILL BUTTONS ── */
+  .refer-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .refer-btn {
+    flex: 1;
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    border: 2px solid var(--border-strong);
+    background: var(--white);
+    color: var(--subtext);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .refer-btn:hover {
+    border-color: var(--orange);
+    color: var(--black);
+  }
+  .refer-btn.active-referral.selected {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--black);
+  }
+  .refer-btn.no-link.selected {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: var(--white);
+  }
 
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: var(--berry);
-    }
+  /* ── CONDITIONAL FIELDS — slide in/out ── */
+  .conditional-fields {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1.5px dashed rgba(245,166,35,0.4);
+    animation: slideDown 0.2s ease;
+  }
+  .conditional-fields.visible {
+    display: flex;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 
-    header h1 {
-      font-size: clamp(28px, 5vw, 42px);
-      font-weight: 600;
-      line-height: 1.15;
-      color: var(--white);
-    }
-    header h1 em {
-      font-family: 'Noto Serif Display', serif;
-      font-style: italic;
-      font-weight: 800;
-      color: var(--sun);
-    }
+  /* Label for conditional section */
+  .conditional-label {
+    font-family: var(--font-head);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: -4px;
+  }
 
-    header p {
-      font-size: 16px;
-      color: rgba(255,255,255,0.6);
-      max-width: 480px;
-      line-height: 1.65;
-    }
+  /* ── ACTION BUTTONS ── */
+  .action-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    flex: 1;
+    transition: filter 0.15s;
+  }
+  .btn-save { background: var(--orange); color: var(--black); }
+  .btn-save:hover { filter: brightness(1.08); }
+  .btn-save:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+  .btn-clear { background: var(--offwhite); color: var(--subtext); border: 1.5px solid var(--border); }
+  .btn-clear:hover { background: #ebebeb; }
 
-    /* ─── Tab bar ────────────────────────────────────────────────── */
-    .tab-bar {
-      display: flex;
-      gap: 6px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 6px;
-      border-radius: var(--radius-pill);
-      animation: fadeUp 0.6s 0.1s ease both;
-    }
-
-    .tab-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 22px;
-      border-radius: 20px;
-      border: none;
-      background: transparent;
-      color: rgba(255,255,255,0.5);
-      font-family: 'Poppins', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .tab-btn:hover {
-      color: var(--white);
-      background: rgba(255,255,255,0.07);
-    }
-
-    .tab-btn.active {
-      background: var(--sun);
-      color: var(--nordic);
-    }
-
-    .tab-btn svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-
-    /* ─── Tab panels ─────────────────────────────────────────────── */
-    .panels {
-      width: 100%;
-      animation: fadeUp 0.6s 0.2s ease both;
-    }
-
-    .panel {
-      display: none;
-    }
-    .panel.active {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-      animation: fadeUp 0.35s ease both;
-    }
-
-    /* ─── Card shell ─────────────────────────────────────────────── */
-    .card {
-      width: 100%;
-      max-width: 540px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: var(--radius-card);
-      padding: 32px;
-      backdrop-filter: blur(12px);
-    }
-
-    .card-title {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--lavender);
-      margin-bottom: 20px;
-    }
-
-    /* ─── Config form ────────────────────────────────────────────── */
-    .field {
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.5);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-    .field input {
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 14px;
-      color: var(--white);
-      outline: none;
-      transition: border-color var(--transition);
-    }
-    .field input::placeholder { color: rgba(255,255,255,0.3); }
-    .field input:focus { border-color: var(--sun); }
-
-    /* ─── Primary button ─────────────────────────────────────────── */
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 14px 32px;
-      background: var(--sun);
-      color: var(--nordic);
-      border: none;
-      border-radius: var(--radius-pill);
-      font-family: 'Poppins', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-      text-decoration: none;
-      width: 100%;
-      letter-spacing: 0.2px;
-    }
-    .btn-primary:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 28px rgba(255,153,3,0.35);
-    }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary svg { width: 18px; height: 18px; }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 13px 32px;
-      background: transparent;
-      color: var(--white);
-      border: 2px solid rgba(255,255,255,0.2);
-      border-radius: var(--radius-pill);
-      font-family: 'Poppins', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-      width: 100%;
-    }
-    .btn-secondary:hover {
-      border-color: rgba(255,255,255,0.45);
-      background: rgba(255,255,255,0.05);
-    }
-    .btn-secondary svg { width: 16px; height: 16px; }
-
-    /* ─── VOICE: Dialler ─────────────────────────────────────────── */
-    .dialler {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .dialler-display {
-      background: rgba(0,0,0,0.25);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      padding: 18px 24px;
-      width: 100%;
-      text-align: center;
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: 3px;
-      color: var(--white);
-      min-height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .dialler-display.placeholder-text {
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      color: rgba(255,255,255,0.25);
-      font-weight: 400;
-    }
-
-    .dialler-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      width: 100%;
-    }
-
-    .dial-key {
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      padding: 16px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-      gap: 2px;
-      user-select: none;
-    }
-    .dial-key:hover {
-      background: rgba(255,255,255,0.13);
-      border-color: rgba(255,255,255,0.18);
-    }
-    .dial-key:active { transform: scale(0.95); }
-    .dial-key .digit {
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--white);
-      line-height: 1;
-    }
-    .dial-key .sub {
-      font-size: 9px;
-      letter-spacing: 1.5px;
-      color: rgba(255,255,255,0.35);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .dialler-actions {
-      display: flex;
-      gap: 12px;
-      width: 100%;
-      align-items: center;
-    }
-
-    .call-btn {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 16px;
-      background: #22c55e;
-      border: none;
-      border-radius: var(--radius-pill);
-      font-family: 'Poppins', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--white);
-      cursor: pointer;
-      transition: var(--transition);
-      text-decoration: none;
-    }
-    .call-btn:hover {
-      background: #16a34a;
-      transform: translateY(-1px);
-      box-shadow: 0 8px 28px rgba(34,197,94,0.35);
-    }
-
-    .call-btn.calling {
-      background: #ef4444;
-      animation: pulse-ring 1.5s ease infinite;
-    }
-    .call-btn.calling:hover { background: #dc2626; }
-
-    .backspace-btn {
-      width: 52px;
-      height: 52px;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-      flex-shrink: 0;
-    }
-    .backspace-btn:hover { background: rgba(255,255,255,0.14); }
-    .backspace-btn svg { width: 18px; height: 18px; color: rgba(255,255,255,0.6); }
-
-    @keyframes pulse-ring {
-      0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
-      70%  { box-shadow: 0 0 0 14px rgba(239,68,68,0); }
-      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
-    }
-
-    /* Status badge */
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .status-badge.idle   { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.5); }
-    .status-badge.live   { background: rgba(34,197,94,0.15); color: #4ade80; }
-    .status-badge .dot   { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .status-badge.live .dot { animation: blink 1.2s ease infinite; }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.3; }
-    }
-
-    /* ─── CHAT panel ─────────────────────────────────────────────── */
-    .chat-launched {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 32px;
-      text-align: center;
-    }
-    .channel-icon-large {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .channel-icon-large.chat-icon { background: rgba(255,153,3,0.15); }
-    .channel-icon-large svg { width: 36px; height: 36px; }
-    .chat-launched h3 { font-size: 20px; font-weight: 600; }
-    .chat-launched p  { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.65; max-width: 340px; }
-
-    /* ─── MESSENGER panel ────────────────────────────────────────── */
-    .messenger-preview {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      text-align: center;
-    }
-    .messenger-logo {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #0099ff 0%, #a033ff 50%, #ff0066 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .messenger-logo svg { width: 38px; height: 38px; fill: white; }
-
-    /* ─── MESSAGING grid ─────────────────────────────────────────── */
-    .messaging-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      width: 100%;
-      max-width: 860px;
-    }
-    @media (max-width: 640px) {
-      .messaging-grid { grid-template-columns: 1fr; }
-    }
-    .messaging-card {
-      max-width: none;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .messaging-card-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 4px;
-    }
-    .messaging-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .messaging-card-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--white);
-      line-height: 1.2;
-    }
-    .messaging-card-sub {
-      font-size: 12px;
-      color: rgba(255,255,255,0.4);
-      margin-top: 2px;
-    }
-
-    /* ─── Info note ──────────────────────────────────────────────── */
-    .info-note {
-      display: flex;
-      gap: 10px;
-      padding: 14px 16px;
-      background: rgba(219,172,245,0.08);
-      border: 1px solid rgba(219,172,245,0.18);
-      border-radius: 10px;
-      font-size: 12px;
-      color: rgba(219,172,245,0.85);
-      line-height: 1.6;
-    }
-    .info-note svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; fill: var(--lavender); }
-
-    /* ─── Animations ─────────────────────────────────────────────── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to   { opacity: 1; transform: translateY(0);    }
-    }
-
-    /* ─── Responsive ─────────────────────────────────────────────── */
-    @media (max-width: 560px) {
-      .tab-btn { padding: 10px 14px; font-size: 13px; }
-      .card { padding: 24px 20px; }
-    }
-  </style>
+  /* ── BANNERS ── */
+  .banner {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .banner.success { background: var(--green); color: var(--black); }
+  .banner.error   { background: var(--pink);  color: var(--white); }
+</style>
 </head>
 <body>
 
-  <!-- Decorative background bubbles -->
-  <div class="bubbles-bg">
-    <div class="bubble"></div>
-    <div class="bubble"></div>
-    <div class="bubble"></div>
-    <div class="bubble"></div>
-    <div class="bubble"></div>
+<!-- ── HEADER ── -->
+<div class="kt-header">
+  <div class="kt-logo-icon">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4h14v10H4z" fill="#3EDE8C"/>
+      <path d="M7 14l4 4 4-4" fill="#3EDE8C"/>
+      <rect x="7" y="7" width="2" height="2" rx="1" fill="#111"/>
+      <rect x="10" y="7" width="2" height="2" rx="1" fill="#111"/>
+      <rect x="13" y="7" width="2" height="2" rx="1" fill="#111"/>
+    </svg>
+  </div>
+  <div class="kt-logo">
+    De Kindertelefoon
+    <span>Agent Registration Form</span>
+  </div>
+</div>
+
+<!-- ── BODY ── -->
+<div class="kt-body">
+
+  <div class="banner success" id="bannerSuccess">✓ &nbsp;Opgeslagen — saved successfully</div>
+  <div class="banner error"   id="bannerError">✕ &nbsp;Save failed — check Apps Script URL</div>
+
+  <!-- ── CALLER DETAILS ── -->
+  <div class="section">
+    <div class="section-header green">Caller details</div>
+    <div class="section-body">
+      <div class="field-grid">
+
+        <div class="field">
+          <label>Target group</label>
+          <select id="fTarget">
+            <option value="">Select…</option>
+            <option>Boy</option>
+            <option>Girl</option>
+            <option>Transgender boy</option>
+            <option>Trans girl</option>
+            <option>Non-binary or other gender identity</option>
+            <option>Group</option>
+            <option>Calling/chatting on behalf of someone else</option>
+            <option>Unknown</option>
+            <option>Adult</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Age (estimated)</label>
+          <select id="fAge">
+            <option value="">Select…</option>
+            <option>Under 8 years old</option>
+            <option>8–9 years</option>
+            <option>10–12 years</option>
+            <option>13–15 years</option>
+            <option>16–17 years</option>
+            <option>Unknown</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Need</label>
+          <div class="check-group">
+            <label class="check-item"><input type="checkbox" name="need" value="Lost story"> Lost story</label>
+            <label class="check-item"><input type="checkbox" name="need" value="Advice/tips"> Advice/tips</label>
+            <label class="check-item"><input type="checkbox" name="need" value="Information"> Information</label>
+            <label class="check-item"><input type="checkbox" name="need" value="Just for fun/experimenting"> Just for fun/experimenting</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Satisfaction</label>
+          <select id="fSatisfaction">
+            <option value="">Select…</option>
+            <option>Very satisfied</option>
+            <option>Satisfied</option>
+            <option>Neutral</option>
+            <option>Unhappy</option>
+            <option>Very dissatisfied</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
   </div>
 
-  <div class="wrapper">
-
-    <!-- Header -->
-    <header>
-      <div class="logo-mark">
-        <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.08)"/>
-          <path d="M10 8h10a8 8 0 010 16H14v6" stroke="#ff9903" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="26" cy="26" r="3.5" fill="#ff375b"/>
-        </svg>
-        <span class="logo-wordmark">puzz<span>el</span></span>
+  <!-- ── CONVERSATION TOPICS ── -->
+  <div class="section">
+    <div class="section-header purple">Conversation topics</div>
+    <div class="section-body">
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="topic" value="Main topics table"> Main topics table</label>
+        <label class="check-item"><input type="checkbox" name="topic" value="Subtopics table"> Subtopics table</label>
+        <label class="check-item"><input type="checkbox" name="topic" value="Relationship with one dominant and multiple submissives"> Relationship with one dominant and multiple submissives</label>
+        <label class="check-item"><input type="checkbox" name="topic" value="Linked to a case"> Linked to a case</label>
       </div>
-      <p class="eyebrow">Demo Launcher</p>
-      <h1>Channel <em>experience</em> hub</h1>
-      <p>Explore Puzzel's contact centre channels. Select a channel below to launch the demo.</p>
-    </header>
+    </div>
+  </div>
 
-    <!-- Tab bar -->
-    <nav class="tab-bar" role="tablist">
-      <button class="tab-btn active" role="tab" data-tab="voice" onclick="switchTab('voice')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.08 6.08l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
-        </svg>
-        Voice
-      </button>
-      <button class="tab-btn" role="tab" data-tab="chat" onclick="switchTab('chat')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-        </svg>
-        Web chat
-      </button>
-      <button class="tab-btn" role="tab" data-tab="messaging" onclick="switchTab('messaging')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
-        </svg>
-        Messaging
-      </button>
-    </nav>
+  <!-- ── REFERRAL ── -->
+  <div class="section">
+    <div class="section-header orange">Referral &amp; Intervention</div>
+    <div class="section-body">
 
-    <!-- Panels -->
-    <div class="panels">
-
-      <!-- ── VOICE ── -->
-      <div id="panel-voice" class="panel active">
-        <div class="card">
-          <p class="card-title">Configuration</p>
-          <div class="field">
-            <label>Destination number</label>
-            <input type="tel" id="config-number" placeholder="+44 800 000 0000" />
-          </div>
-          <div class="field">
-            <label>Queue / DDI label (optional)</label>
-            <input type="text" id="config-label" placeholder="e.g. Sales queue" />
-          </div>
-        </div>
-
-        <div class="card">
-          <p class="card-title">Softphone</p>
-          <div class="dialler">
-            <div id="dialler-display" class="dialler-display placeholder-text">Enter a number or use keypad</div>
-
-            <div class="dialler-grid">
-              <button class="dial-key" onclick="dialKey('1')"><span class="digit">1</span><span class="sub"></span></button>
-              <button class="dial-key" onclick="dialKey('2')"><span class="digit">2</span><span class="sub">ABC</span></button>
-              <button class="dial-key" onclick="dialKey('3')"><span class="digit">3</span><span class="sub">DEF</span></button>
-              <button class="dial-key" onclick="dialKey('4')"><span class="digit">4</span><span class="sub">GHI</span></button>
-              <button class="dial-key" onclick="dialKey('5')"><span class="digit">5</span><span class="sub">JKL</span></button>
-              <button class="dial-key" onclick="dialKey('6')"><span class="digit">6</span><span class="sub">MNO</span></button>
-              <button class="dial-key" onclick="dialKey('7')"><span class="digit">7</span><span class="sub">PQRS</span></button>
-              <button class="dial-key" onclick="dialKey('8')"><span class="digit">8</span><span class="sub">TUV</span></button>
-              <button class="dial-key" onclick="dialKey('9')"><span class="digit">9</span><span class="sub">WXYZ</span></button>
-              <button class="dial-key" onclick="dialKey('*')"><span class="digit">*</span></button>
-              <button class="dial-key" onclick="dialKey('0')"><span class="digit">0</span><span class="sub">+</span></button>
-              <button class="dial-key" onclick="dialKey('#')"><span class="digit">#</span></button>
-            </div>
-
-            <div class="dialler-actions">
-              <a id="call-link" class="call-btn" href="#" onclick="placeCall(event)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;">
-                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.08 6.08l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
-                </svg>
-                Place call
-              </a>
-              <button class="backspace-btn" onclick="backspace()" title="Backspace">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>
-                </svg>
-              </button>
-            </div>
-
-            <div id="call-status" class="status-badge idle">
-              <span class="dot"></span>
-              Ready
-            </div>
-          </div>
-        </div>
-
-        <div class="info-note">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-          <span>Calls are placed via your device's default dialler using a <code>tel:</code> link. To enable fully in-browser WebRTC calling into Puzzel, provide your SIP gateway credentials and the script can be extended with a SIP.js integration.</span>
-        </div>
+      <!-- Referral Intervention — always visible -->
+      <div class="field full">
+        <label>Referral intervention</label>
+        <select id="fReferralIntervention" onchange="handleInterventionChange(this.value)">
+          <option value="">Select…</option>
+          <option>113</option>
+          <option>Fier</option>
+          <option>Sense</option>
+          <option>Safe Home</option>
+          <option>Villa Pinedo</option>
+        </select>
       </div>
 
-      <!-- ── WEB CHAT ── -->
-      <div id="panel-chat" class="panel">
-        <div class="card chat-launched">
-          <div class="channel-icon-large chat-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#ff9903" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-            </svg>
-          </div>
-          <h3>Puzzel web chat</h3>
-          <p>Click below to launch the Puzzel chat widget. The widget will appear in the bottom-right corner of this page, ready to connect.</p>
-          <button class="btn-primary" id="launch-chat-btn" onclick="launchChat()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-            </svg>
-            Launch chat widget
-          </button>
-          <div id="chat-status" style="display:none;" class="status-badge live">
-            <span class="dot"></span>
-            Widget loaded
-          </div>
-        </div>
+      <!-- Conditional fields — only shown when 113 is selected -->
+      <div class="conditional-fields" id="conditionalFields">
+        <p class="conditional-label">113 referral — additional details required</p>
 
-        <div class="info-note">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-          <span>The widget is loaded using your Puzzel customer ID (<strong>99206</strong>). Update the ID in the script tag at the bottom of this file to point to a different account.</span>
-        </div>
-      </div>
-
-      <!-- ── MESSAGING ── -->
-      <div id="panel-messaging" class="panel">
-
-        <div class="messaging-grid">
-
-          <!-- WhatsApp card -->
-          <div class="card messaging-card">
-            <div class="messaging-card-header">
-              <div class="messaging-icon" style="background:linear-gradient(135deg,#25d366,#128c7e);">
-                <svg viewBox="0 0 24 24" fill="white" style="width:28px;height:28px;">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                </svg>
-              </div>
-              <div>
-                <h3 class="messaging-card-title">WhatsApp</h3>
-                <p class="messaging-card-sub">Click-to-chat via wa.me</p>
-              </div>
-            </div>
-            <div class="field">
-              <label>WhatsApp Business number</label>
-              <input type="tel" id="wa-number" placeholder="+44 7700 900000" />
-            </div>
-            <div class="field">
-              <label>Pre-filled message (optional)</label>
-              <input type="text" id="wa-message" placeholder="Hi, I'd like to know more about…" />
-            </div>
-            <button class="btn-primary" onclick="launchWhatsApp()">
-              <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              Open WhatsApp
+        <!-- Refer? -->
+        <div class="field full">
+          <label>Refer?</label>
+          <div class="refer-group">
+            <button type="button" class="refer-btn active-referral"
+                    onclick="selectRefer(this, 'Active Referral')">
+              ↗ Active Referral
             </button>
-            <div id="wa-status" class="status-badge idle" style="margin-top:4px;align-self:center;display:none;">
-              <span class="dot"></span><span id="wa-status-text">Opened</span>
-              — <a id="wa-reopen-link" href="#" target="_blank" style="color:inherit;text-underline-offset:2px;">open again</a>
-            </div>
-          </div>
-
-          <!-- Facebook Messenger card -->
-          <div class="card messaging-card">
-            <div class="messaging-card-header">
-              <div class="messaging-icon" style="background:linear-gradient(135deg,#0099ff,#a033ff,#ff0066);">
-                <svg viewBox="0 0 24 24" fill="white" style="width:28px;height:28px;">
-                  <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.888 1.38 5.467 3.548 7.19V22l3.335-1.833A10.52 10.52 0 0012 20.486c5.523 0 10-4.145 10-9.243S17.523 2 12 2zm.997 12.43l-2.548-2.718-4.972 2.718 5.476-5.812 2.61 2.718 4.908-2.718-5.474 5.812z"/>
-                </svg>
-              </div>
-              <div>
-                <h3 class="messaging-card-title">Facebook Messenger</h3>
-                <p class="messaging-card-sub">Customer chat plugin</p>
-              </div>
-            </div>
-            <div class="field">
-              <label>Facebook Page ID</label>
-              <input type="text" id="fb-page-id" placeholder="e.g. 123456789012345" />
-            </div>
-            <div class="field">
-              <label>Greeting text (optional)</label>
-              <input type="text" id="fb-greeting" placeholder="Hi! How can we help you today?" />
-            </div>
-            <button class="btn-primary" onclick="launchMessenger()">
-              <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.888 1.38 5.467 3.548 7.19V22l3.335-1.833A10.52 10.52 0 0012 20.486c5.523 0 10-4.145 10-9.243S17.523 2 12 2zm.997 12.43l-2.548-2.718-4.972 2.718 5.476-5.812 2.61 2.718 4.908-2.718-5.474 5.812z"/></svg>
-              Launch Messenger plugin
+            <button type="button" class="refer-btn no-link"
+                    onclick="selectRefer(this, 'No Active Link')">
+              — No Active Link
             </button>
-            <div id="messenger-status" class="status-badge live" style="margin-top:4px;align-self:center;display:none;">
-              <span class="dot"></span>Widget injected
-            </div>
           </div>
-
-        </div><!-- /messaging-grid -->
-
-        <div class="info-note" style="max-width:860px;">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-          <span><strong>WhatsApp</strong> opens a conversation via <code>wa.me</code> — requires a registered WhatsApp Business number. <strong>Messenger</strong> injects Meta's Customer Chat Plugin — your Facebook Page ID is required and this page's domain must be whitelisted in your Facebook App settings.</span>
         </div>
 
+        <div class="field-grid">
+
+          <div class="field">
+            <label>Reason</label>
+            <select id="fReason">
+              <option value="">Select…</option>
+              <option>Child is thinking about it</option>
+              <option>Child contacted us directly</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Three-way conversation established</label>
+            <select id="fThreeWay">
+              <option value="">Select…</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+
+        </div>
       </div>
 
-    </div><!-- /panels -->
-  </div><!-- /wrapper -->
+    </div>
+  </div>
 
+  <!-- ── ACTIONS ── -->
+  <div class="action-row">
+    <button class="btn btn-clear" onclick="clearForm()">Clear</button>
+    <button class="btn btn-save" id="saveBtn" onclick="saveForm()">Save &amp; wrap up</button>
+  </div>
 
-  <script>
-    /* ── Tab switching ─────────────────────────────────────────── */
-    function switchTab(name) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+</div><!-- /kt-body -->
+
+<script>
+  /* ── CONFIG ── */
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAhKWn0XU0IHTSy6PagHXOMtGq6Kuu9WQekNHk5FD7C1SiAmVUxjmIelIyUBblquPm/exec';
+
+  /* ── STATE ── */
+  let referChoice = '';
+
+  /* ── PUZZEL WIDGET API ── */
+  const AGENT_APP_ORIGIN = 'https://agent.puzzel.com';
+  let port = null;
+  let callMeta = {
+    cli: '', queue: '', service: '', requestId: '',
+    agentName: '', agentId: '', waitTime: '', callStart: null
+  };
+
+  window.addEventListener('message', (message) => {
+    if (message.origin !== AGENT_APP_ORIGIN) return;
+    if (!port && message.ports && message.ports[0]) {
+      port = message.ports[0];
+      port.onmessage = handleWidgetMessage;
+      port.postMessage({ subscribe: 'requestAccepted' });
+      port.postMessage({ subscribe: 'requestConnected' });
+      port.postMessage({ subscribe: 'requestEnded' });
+      port.postMessage({ call: 'agent.userName' });
+      port.postMessage({ call: 'agent.userId' });
     }
+  });
 
-    /* ── Dialler ───────────────────────────────────────────────── */
-    let dialledNumber = '';
-
-    function updateDisplay() {
-      const display = document.getElementById('dialler-display');
-      if (dialledNumber) {
-        display.textContent = dialledNumber;
-        display.classList.remove('placeholder-text');
-      } else {
-        display.textContent = 'Enter a number or use keypad';
-        display.classList.add('placeholder-text');
+  function handleWidgetMessage(message) {
+    const data = message.data;
+    if (!data) return;
+    if (data.type === 'event') {
+      if (data.name === 'requestAccepted' || data.name === 'requestConnected') {
+        const v = data.value || {};
+        callMeta.cli       = v.callerNumber || v.ani || v.cli || v.callerNo || '';
+        callMeta.queue     = v.queueKey || v.queueName || v.serviceName || v.queue || '';
+        callMeta.service   = v.service || v.serviceId || v.serviceName || '';
+        callMeta.requestId = v.requestId || v.callId || v.id || '';
+        callMeta.waitTime  = v.waitTime  || v.queueTime || '';
+        callMeta.callStart = new Date();
+        port.postMessage({ call: 'call.getRequestInfo' });
+      }
+      if (data.name === 'requestEnded') {
+        clearForm();
+        callMeta = { cli:'', queue:'', service:'', requestId:'', agentName:'', agentId:'', waitTime:'', callStart:null };
       }
     }
-
-    function dialKey(key) {
-      dialledNumber += key;
-      updateDisplay();
-    }
-
-    function backspace() {
-      dialledNumber = dialledNumber.slice(0, -1);
-      updateDisplay();
-    }
-
-    function placeCall(e) {
-      e.preventDefault();
-
-      // Prefer config number if dialler is empty
-      const configNumber = document.getElementById('config-number').value.trim();
-      const number = dialledNumber || configNumber;
-
-      if (!number) {
-        alert('Please enter a destination number in the Configuration card or use the keypad.');
-        return;
+    if (data.type === 'result') {
+      if (data.name === 'agent.userName')  callMeta.agentName = data.value || '';
+      if (data.name === 'agent.userId')    callMeta.agentId   = data.value || '';
+      if (data.name === 'call.getRequestInfo' && data.value) {
+        const r = data.value;
+        if (!callMeta.cli)       callMeta.cli       = r.callerNumber || r.ani || r.cli || '';
+        if (!callMeta.queue)     callMeta.queue     = r.queueName    || r.serviceName  || '';
+        if (!callMeta.requestId) callMeta.requestId = r.requestId    || r.id           || '';
+        if (!callMeta.waitTime)  callMeta.waitTime  = r.waitTime     || r.queueTime    || '';
       }
+    }
+  }
 
-      const cleanNumber = number.replace(/\s+/g, '');
-      const status = document.getElementById('call-status');
-      const btn    = document.getElementById('call-link');
+  /* ── CONDITIONAL LOGIC — show extra fields when 113 selected ── */
+  function handleInterventionChange(value) {
+    const conditionalFields = document.getElementById('conditionalFields');
+    if (value === '113') {
+      conditionalFields.classList.add('visible');
+    } else {
+      conditionalFields.classList.remove('visible');
+      // Clear the dependent fields when hidden
+      ['fReason', 'fThreeWay'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.querySelectorAll('.refer-btn').forEach(b => b.classList.remove('selected'));
+      referChoice = '';
+    }
+  }
 
-      // Update UI
-      status.className = 'status-badge live';
-      const label = document.getElementById('config-label').value.trim();
-      status.innerHTML = `<span class="dot"></span> Calling${label ? ' — ' + label : ''}…`;
-      btn.classList.add('calling');
-      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M10.68 13.31a16 16 0 006.08 6.08l2.17-2.17a1 1 0 011.04-.24 11.2 11.2 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.2 11.2 0 00.56 3.5 1 1 0 01-.25 1.04L10.68 13.31z"/><line x1="1" y1="1" x2="23" y2="23"/></svg> End call`;
-      btn.onclick = endCall;
+  /* ── REFER? PILL SELECTION ── */
+  function selectRefer(btn, value) {
+    document.querySelectorAll('.refer-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    referChoice = value;
+  }
 
-      // Open tel: link — triggers device dialler or browser softphone
-      window.location.href = 'tel:' + cleanNumber;
+  /* ── HELPERS ── */
+  function getChecked(name) {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`))
+      .map(cb => cb.value).join(', ') || 'Not recorded';
+  }
 
-      // Reset after 30 s as a fallback
-      window.callTimer = setTimeout(() => endCall(), 30000);
+  function getCallDuration() {
+    if (!callMeta.callStart) return 'N/A';
+    const secs = Math.round((new Date() - callMeta.callStart) / 1000);
+    return Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+  }
+
+  /* ── SAVE ── */
+  async function saveForm() {
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = 'Saving…';
+    btn.disabled = true;
+
+    const is113 = document.getElementById('fReferralIntervention').value === '113';
+
+    const payload = {
+      timestamp:            new Date().toLocaleString('en-GB'),
+      cli:                  callMeta.cli        || 'N/A',
+      queue:                callMeta.queue      || 'N/A',
+      service:              callMeta.service    || 'N/A',
+      requestId:            callMeta.requestId  || 'N/A',
+      agentName:            callMeta.agentName  || 'N/A',
+      agentId:              callMeta.agentId    || 'N/A',
+      waitTime:             callMeta.waitTime   || 'N/A',
+      duration:             getCallDuration(),
+      target:               document.getElementById('fTarget').value             || 'Not recorded',
+      age:                  document.getElementById('fAge').value                || 'Not recorded',
+      need:                 getChecked('need'),
+      satisfaction:         document.getElementById('fSatisfaction').value       || 'Not recorded',
+      topics:               getChecked('topic'),
+      referralIntervention: document.getElementById('fReferralIntervention').value || 'Not recorded',
+      refer:                is113 ? (referChoice                                 || 'Not recorded') : 'N/A',
+      reason:               is113 ? (document.getElementById('fReason').value   || 'Not recorded') : 'N/A',
+      threeWay:             is113 ? (document.getElementById('fThreeWay').value || 'Not recorded') : 'N/A',
+    };
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showBanner('success');
+      clearForm();
+    } catch (err) {
+      showBanner('error');
     }
 
-    function endCall(e) {
-      if (e) e.preventDefault();
-      clearTimeout(window.callTimer);
-      const status = document.getElementById('call-status');
-      const btn    = document.getElementById('call-link');
-      status.className = 'status-badge idle';
-      status.innerHTML = '<span class="dot"></span> Ready';
-      btn.classList.remove('calling');
-      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.08 6.08l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg> Place call`;
-      btn.onclick = placeCall;
-    }
+    btn.textContent = 'Save & wrap up';
+    btn.disabled = false;
+  }
 
-    /* ── Chat widget ───────────────────────────────────────────── */
-    let chatLoaded = false;
+  function showBanner(type) {
+    const el = document.getElementById('banner' + (type === 'success' ? 'Success' : 'Error'));
+    el.style.display = 'flex';
+    setTimeout(() => { el.style.display = 'none'; }, 3000);
+  }
 
-    function launchChat() {
-      if (chatLoaded) return;
-      chatLoaded = true;
-
-      // Inject the Puzzel loader script
-      (function(a, b) {
-        var loader = a.createElement('script');
-        loader.type = 'text/javascript';
-        loader.src = 'https://app-cdn.puzzel.com/public/js/pzl_loader.js';
-        loader.setAttribute('id', 'pzlModuleLoader');
-        loader.setAttribute('data-customer-id', b);
-        a.body.append(loader);
-      })(document, '99206');
-
-      const btn = document.getElementById('launch-chat-btn');
-      btn.textContent = '✓ Widget loading…';
-      btn.disabled = true;
-      btn.style.opacity = '0.7';
-
-      const statusEl = document.getElementById('chat-status');
-      statusEl.style.display = 'inline-flex';
-
-      setTimeout(() => {
-        btn.textContent = '✓ Widget active';
-        statusEl.innerHTML = '<span class="dot"></span> Widget loaded — look for the chat bubble';
-      }, 1800);
-    }
-
-    /* ── WhatsApp ──────────────────────────────────────────────── */
-    function launchWhatsApp() {
-      const raw     = document.getElementById('wa-number').value.trim();
-      const message = document.getElementById('wa-message').value.trim();
-
-      if (!raw) {
-        alert('Please enter a WhatsApp Business number.');
-        return;
-      }
-
-      const number = raw.replace(/[^\d+]/g, '').replace(/^\+/, '');
-      const url    = 'https://wa.me/' + number + (message ? '?text=' + encodeURIComponent(message) : '');
-
-      window.open(url, '_blank');
-
-      const statusEl = document.getElementById('wa-status');
-      statusEl.className = 'status-badge live';
-      statusEl.style.display = 'inline-flex';
-      document.getElementById('wa-reopen-link').href = url;
-    }
-
-    /* ── Facebook Messenger ────────────────────────────────────── */
-    let messengerLoaded = false;
-
-    function launchMessenger() {
-      const pageId = document.getElementById('fb-page-id').value.trim();
-      if (!pageId) {
-        alert('Please enter your Facebook Page ID.');
-        return;
-      }
-
-      const statusEl = document.getElementById('messenger-status');
-
-      if (messengerLoaded) {
-        statusEl.style.display = 'inline-flex';
-        return;
-      }
-      messengerLoaded = true;
-
-      const greeting = document.getElementById('fb-greeting').value.trim()
-        || 'Hi! How can we help you today?';
-
-      window.fbAsyncInit = function() {
-        FB.init({ xfbml: true, version: 'v18.0' });
-      };
-
-      (function(d, s, id) {
-        var js, fjs = d.getElementsByTagName(s)[0];
-        if (d.getElementById(id)) return;
-        js = d.createElement(s); js.id = id;
-        js.src = 'https://connect.facebook.net/en_GB/sdk/xfbml.customerchat.js';
-        fjs.parentNode.insertBefore(js, fjs);
-      }(document, 'script', 'facebook-jssdk'));
-
-      var chatbox = document.createElement('div');
-      chatbox.className = 'fb-customerchat';
-      chatbox.setAttribute('attribution', 'biz_inbox');
-      chatbox.setAttribute('page_id', pageId);
-      chatbox.setAttribute('greeting_dialog_display', 'show');
-      chatbox.setAttribute('logged_in_greeting',  greeting);
-      chatbox.setAttribute('logged_out_greeting', greeting);
-      document.body.appendChild(chatbox);
-
-      var fbRoot = document.createElement('div');
-      fbRoot.id = 'fb-root';
-      document.body.prepend(fbRoot);
-
-      statusEl.style.display = 'inline-flex';
-    }
-  </script>
-
+  function clearForm() {
+    ['fTarget','fAge','fSatisfaction','fReferralIntervention','fReason','fThreeWay']
+      .forEach(id => document.getElementById(id).value = '');
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.querySelectorAll('.refer-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('conditionalFields').classList.remove('visible');
+    referChoice = '';
+  }
+</script>
 </body>
 </html>
